@@ -1,4 +1,4 @@
-# Traspaso del proyecto — estado al 17 de octubre de 2026
+# Traspaso del proyecto — estado al 5 de diciembre de 2026
 
 Invitación digital de boda de **Anthony Ugarte y Alexandra Vargas** (5 de diciembre de 2026, 4:00 PM, Hacienda El Mabú, San Sebastián, PR).
 Este archivo resume dónde está todo y qué falta. La arquitectura, base de datos y diseño están en `PROJECT.md`.
@@ -14,7 +14,7 @@ Desde el 17 de octubre se trabaja con Claude Code.
 | Rama `rediseno-movil` | Mismo repo | Rediseño mobile first + paleta nude (ver sección 3). Fusionada en `master` (fast-forward) y en producción desde el 18 oct 2026. |
 | Rama `claude/en-que-te-quedaste-c5b005` | Mismo contenido que un `master` viejo | Se puede borrar. |
 | PR #1 "nueva invitación Luxe" (ramas `feature/luxe-*`) | Reescritura en Vinext/Vite de agosto | **Descartada.** Cerrar el PR sin merge. |
-| Base de datos | Supabase, proyecto ref **`pjyaqjjpmjesjwbbmifz`** ("Alexas Wedding Invite's Project", org "Senzai- Katia's Department") | Esquema `001_initial_schema.sql` aplicado. Tablas sin datos al 17 oct. |
+| Base de datos | Supabase, proyecto ref **`pjyaqjjpmjesjwbbmifz`** ("Alexas Wedding Invite's Project", org "Senzai- Katia's Department") | Migraciones `001_initial_schema.sql` y `002_album.sql` aplicadas (la 002, el 5 dic 2026). |
 | Hosting | Vercel, proyecto `alexa-wed-invitation` en el scope **`ktiams-projects`** | Despliega solo con cada push a `master`; cada rama empujada genera un preview. Producción: https://alexa-wed-invitation.vercel.app |
 | Cron | Vercel Cron → `/api/keepalive` todos los días (`vercel.json`) | Mantiene activo Supabase (el plan gratis pausa tras 7 días sin uso). Ver `PROJECT.md` → "Evitar que Supabase pause el proyecto". |
 
@@ -22,7 +22,7 @@ Desde el 17 de octubre se trabaja con Claude Code.
 
 - **GitHub**: dueña del repo `ktiams`. Desde el 17 oct **`cheloman04`** es colaborador con permiso de push. En la laptop, git firma como `cheloman04` / `bizdev4uai@gmail.com` (solo en este repo).
 - **Vercel**: el proyecto está en la cuenta que entra con "Continue with GitHub" como `ktiams`. La cuenta `ktiams-16@hotmail.com` es otra y no ve el proyecto.
-- **Supabase**: el dashboard del proyecto abre en el Chrome de la laptop.
+- **Supabase**: el proyecto solo lo ve la cuenta de la organización "Senzai- Katia's Department". El 5 dic 2026, Chrome tenía abierta la cuenta de Senzai Automations, que no tiene acceso ("You do not have access to this project"); el usuario tuvo que entrar con la cuenta correcta.
 - No hay `gh`, `vercel` ni `supabase` CLI instalados.
 
 ---
@@ -72,7 +72,7 @@ Hecho y verificado en local (lint, TypeScript y build pasan; capturas en tamaño
 - Destellos dorados de fondo con profundidad (`components/ui/sparkles.tsx`, sin dependencias nuevas) en "Cuándo y dónde" y en el RSVP; los nombres de la portada llevan borde dorado y relieve (`names-3d`).
 - Botones perla (`components/ui/pearl-button.tsx`): cacao para los principales y champán para "Agregar al calendario".
 - Sobre de bienvenida (`EnvelopeIntro`), portada con caligrafía dorada y flores, carrusel automático de looks.
-- Álbum de fotos completo (`/album/subir`, `/album`, `/admin/fotos`, sección `#album`). **Falta aplicar `supabase/migrations/002_album.sql`** en el SQL Editor de Supabase; hasta entonces todo muestra "se activa el día de la boda".
+- Álbum de fotos completo (`/album/subir`, `/album`, `/admin/fotos`, sección `#album`). Migración `002_album.sql` aplicada el 5 dic 2026: el QR ya permite subir fotos.
 - Todas las Server Actions del panel exigen sesión (`requireAdmin`); antes cualquiera podía llamarlas.
 - La página bajó de 10.3 a unas 6.5 pantallas en un iPhone.
 
@@ -94,7 +94,7 @@ Falta:
 1. ~~Empujar la rama y fusionar a `master`~~: en producción desde el 18 oct 2026.
 2. ~~Probar un RSVP real~~: hecho el 18 oct 2026 en producción (asiste + acompañante + mensaje). Se guardó bien y se borró.
 3. Foto del venue: guardarla en `public/images/venue/` y llenar `VENUE.photo` en `lib/venue.ts`.
-4. **Álbum de fotos**: código listo. Aplicar `supabase/migrations/002_album.sql` en Supabase → SQL Editor (es aditiva) y probar una subida real.
+4. ~~Álbum de fotos~~: migración 002 aplicada el 5 dic 2026 (día de la boda). Subida real probada en producción (una foto desde Chrome y 7 desde el celular del usuario escaneando el QR) y borrada. Después de la boda, los novios aprueban las fotos en Autorizaciones; el álbum aparece en la invitación desde el 6 dic.
 5. Revisar el panel nuevo con sesión (Invitados, Autorizaciones, Fotos y la tarjeta del QR) en el celular. Se subió a pedido del usuario sin que Claude pudiera verlo por dentro (no tiene la contraseña). Para entrar: `bizdev4uai@gmail.com` o `kmatos_santana@gmail.com`; `ktiams-16@hotmail.com` no es usuario del panel.
 6. Lo demás de la lista "Pendiente" de `PROJECT.md`.
 

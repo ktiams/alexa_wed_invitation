@@ -162,6 +162,8 @@ Todas las tablas tienen trigger `set_updated_at()` automático.
 Archivo: `supabase/migrations/001_initial_schema.sql`
 Incluye: creación de tablas, triggers, RLS policies, seed de `wedding_settings`.
 
+`supabase/migrations/002_album.sql` (álbum de fotos): aplicada en producción el 5 dic 2026 desde el SQL Editor.
+
 ### Evitar que Supabase pause el proyecto
 
 El plan gratis de Supabase pausa el proyecto tras 7 días sin actividad. Un **Vercel Cron** (`vercel.json`) llama `/api/keepalive` todos los días a las 14:00 UTC (10:00 a. m. en Puerto Rico); la ruta hace una lectura mínima de `wedding_settings` con la llave pública y responde `{ ok: true }`. El usuario pidió "al menos cada 3 días": diario deja margen si alguna corrida falla.
@@ -274,7 +276,7 @@ Combinación tomada de una tarjeta de referencia: caligrafía **Great Vibes** (`
 ### Álbum de fotos de los invitados
 
 - **Dónde**: sección `#album` en la invitación (después de Regalo); QR en las mesas que lleva a `/album/subir`; álbum en `/album`; aprobación en `/admin/autorizaciones` y álbum en `/admin/fotos`.
-- **Datos**: migración `supabase/migrations/002_album.sql` → tabla `album_photos`, bucket **privado** `album` y columnas `photo_upload_enabled` / `album_published` en `wedding_settings`. Mientras no se aplique, todo muestra el estado "se activa el día de la boda" y el panel avisa que falta la migración.
+- **Datos**: migración `supabase/migrations/002_album.sql` → tabla `album_photos`, bucket **privado** `album` y columnas `photo_upload_enabled` / `album_published` en `wedding_settings`. Aplicada el 5 dic 2026 (antes de eso todo mostraba "se activa el día de la boda" y el panel avisaba que faltaba la migración).
 - **Se abre solo por fecha** (`getAlbumSettings` en `lib/album.ts`, hora de Puerto Rico): la subida desde el 5 de diciembre de 2026 y el álbum en la invitación desde el 6 de diciembre, solo con fotos aprobadas. Los novios no tienen interruptores. Las dos columnas de `wedding_settings` siguen sirviendo para abrirlo antes a mano desde Supabase (por ejemplo, para probar una subida).
 - **Subida**: `startAlbumUpload` (Server Action) valida que la subida esté abierta y el límite de 8 por celular (cookie anónima `aa_album_uid`) y devuelve URLs firmadas de subida; el navegador sube foto + miniatura directo a Storage (no pasa por Vercel, que limita el tamaño de las peticiones); `finishAlbumUpload` registra solo lo que de verdad está en Storage, en estado `pending`.
 - **Ver**: el servidor firma URLs de 1 hora para las fotos aprobadas (bucket privado: las pendientes nunca son públicas).
@@ -397,7 +399,7 @@ Usa Zod v4. Diferencias críticas vs Zod v3:
 
 ## Pendiente / Ideas futuras
 
-- [ ] **Aplicar `supabase/migrations/002_album.sql`** en Supabase (SQL Editor) para activar el álbum; después probar una subida real y borrarla
+- [x] Aplicar `supabase/migrations/002_album.sql`: hecho el 5 dic 2026. Subida real probada en producción desde `/album/subir` (fila `pending`, foto y miniatura en el bucket) y borrada
 - [ ] Imprimir el QR del álbum (desde `/admin/fotos`). La subida y el álbum se abren solos por fecha; después de la boda, aprobar las fotos en Autorizaciones
 - [ ] Foto del venue para "Cuándo y dónde": guardarla en `public/images/venue/` y llenar `VENUE.photo`
 - [x] Probar un RSVP real de punta a punta: hecho el 18 oct 2026 en producción; se guardaron invitado, acompañante y mensaje, y se borraron
